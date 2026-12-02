@@ -46,3 +46,23 @@ def post(url: str, data: Union[str, bytes], headers: dict) -> str:
 
 def get(url: str) -> str:
     return _urlopen(url)
+
+
+def request_catalog(url: str, data: Union[bytes, None] = None) -> str:
+    """Fetch a developer catalog page with bounded time and verified TLS."""
+    headers = {"User-Agent": "Mozilla/5.0", "Accept": "*/*"}
+    if data is not None:
+        headers["Content-Type"] = "application/x-www-form-urlencoded;charset=UTF-8"
+    request = Request(url, data=data, headers=headers)
+    try:
+        with urlopen(
+            request, timeout=15, context=ssl.create_default_context()
+        ) as response:
+            return response.read().decode("UTF-8")
+    except HTTPError as error:
+        error.close()
+        if error.code == 404:
+            raise NotFoundError("Developer catalog not found (404).") from error
+        raise ExtraHTTPError(
+            "Developer catalog request failed (HTTP {}).".format(error.code)
+        ) from error

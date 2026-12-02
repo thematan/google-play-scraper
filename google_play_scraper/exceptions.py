@@ -8,3 +8,7 @@ class NotFoundError(GooglePlayScraperException):
 
 class ExtraHTTPError(GooglePlayScraperException):
     pass
+
+
+class DeveloperCatalogError(GooglePlayScraperException):
+    """A developer catalog could not be parsed or fully traversed."""

@@ -22,6 +22,31 @@ pip install google-play-scraper
 ## Usage
 The country and language codes that can be included in the `lang` and `country` parameters described below depend on the [ISO 3166](https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes) and [ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes) standards, respectively. Therefore, we recommend using an ISO database library such as [pycountry](https://github.com/flyingcircusio/pycountry).
 
+### Developer Catalog
+
+`developer()` lists up to 60 unique apps by default. Pass the exact identifier
+from a Google Play developer URL. Numeric IDs and name-based identifiers such
+as `Mojang` are supported. Use `developer_iterator()` to read the available
+catalog lazily without a result limit.
+
+```python
+from google_play_scraper import developer, developer_iterator
+
+apps = developer("Mojang", n_hits=10, country="us")
+for app in developer_iterator("5700313618786177705", country="us"):
+    print(app["appId"])
+```
+
+Set `full_detail=True` on `developer()` to fetch the full listing for each
+result. A verified empty response returns an empty list. HTTP 404 raises
+`NotFoundError`. Other HTTP failures raise `ExtraHTTPError`. Unrecognized
+catalog responses and stalled pagination raise `DeveloperCatalogError`.
+An iterator can yield apps before a later page raises. Catalog requests have a
+15-second socket timeout and surface HTTP failures after one attempt.
+
+The developer layouts and pagination are adapted from
+[MrAdex77's TypeScript scraper](https://github.com/MrAdex77/google-play-scraper/tree/29472bd150c8129c5dcf6fb22d302f29243ae343/src/features/developer).
+
 ### App Detail
 ```python
 from google_play_scraper import app
